@@ -11,6 +11,7 @@ import confusedShopper1280 from '../assets/confused_shopper-1280w.webp';
 import { HowItWorksSection } from '../components/HowItWorksSection';
 import { BrowseCategoriesSection } from '../components/BrowseCategoriesSection';
 import { FounderLetterSection } from '../components/FounderLetterSection';
+import { FreethedeskCredit } from '../components/FreethedeskCredit';
 import listImg from '../assets/list.png';
 import listImg320 from '../assets/list-320w.webp';
 import listImg640 from '../assets/list-640w.webp';
@@ -186,6 +187,10 @@ const HomePage = ({ initialBargainProducts = [] }: HomePageProps) => {
 
       {/* --- FAQ Section --- */}
       <FaqSection title="The Hard Hitting Questions" faqData={homeFaqs} />
+
+      <div className="flex justify-center bg-surface-page pb-section">
+        <FreethedeskCredit size="lg" />
+      </div>
     </div>
   );
 };

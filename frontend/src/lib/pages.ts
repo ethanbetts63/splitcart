@@ -52,7 +52,7 @@ export interface StaticPage {
 
 export const STATIC_PAGES = {
   '/': {
-    updated: '2026-06-29',
+    updated: '2026-11-11',
     label: 'Home',
     title: 'SplitCart: Australian Grocery Price Comparison',
     description:
