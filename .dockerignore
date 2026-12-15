@@ -1,0 +1,27 @@
+# Kept out of the image. Kamal builds from a clean git clone of HEAD, so untracked files are excluded anyway;
+# this is for local builds and for tracked files the API never reads.
+# (.dockerignore has no end-of-line comments: a comment goes on its own line.)
+.git
+.githooks
+.env
+.env.*
+venv/
+.venv/
+staticfiles/
+db.sqlite3*
+**/__pycache__
+**/*.pyc
+.pytest_cache/
+.claude/
+.kamal/
+_docs/
+frontend/
+scripts/
+reset_django_project_robust.ps1
+# Untracked pipeline state from a local checkout (inboxes, outboxes, translation tables). The tracked seeds
+# under pipeline/data (category modules, pillar pages, archive) stay: the server's commands read them.
+pipeline/data/inboxes/
+pipeline/data/outboxes/
+pipeline/data/*.json
+# Scraper-side data; scraping runs locally only.
+scraping/data/

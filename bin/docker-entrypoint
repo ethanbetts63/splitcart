@@ -1,0 +1,10 @@
+#!/bin/sh
+# The container's entrypoint (Dockerfile). In the web container only, migrate and pass the deployment checks
+# before gunicorn starts. If either fails the container exits, kamal-proxy's /up check never passes, and the
+# old version keeps serving. Any other command (kamal app exec ... python manage.py ...) runs as given.
+set -e
+if [ "$1" = "gunicorn" ]; then
+  python manage.py migrate --noinput
+  python manage.py check --deploy --fail-level WARNING
+fi
+exec "$@"

@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.urls import include, path
 from django.http import HttpResponsePermanentRedirect
 
+from config.health import health_check
+
 # Map old pillar-page slugs that differ from current /categories/ slugs
 _PILLAR_SLUG_MAP = {
     'eggs-and-dairy': 'dairy-and-eggs',
@@ -20,6 +22,7 @@ def pillar_page_redirect(request, slug):
 # unrouted path -- every typo, every crawler probe -- raised TemplateDoesNotExist
 # and answered 500 where it should have answered 404.
 urlpatterns = [
+    path("api/health/", health_check, name="health-check"),
     path("api/", include("products.urls")),
     path("api/", include("companies.urls")),
     path("api/", include("users.urls")),

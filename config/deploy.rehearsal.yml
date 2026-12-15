@@ -1,0 +1,25 @@
+# The rehearsal destination: `kamal-ftd deploy -d rehearsal` reads config/deploy.yml, then this on top.
+# A separate copy on api-next.splitcart.com.au that shares nothing with production but the server: its own
+# database, its own volumes, its own generated secrets, and no mail: the console email backend and no Gmail
+# password, so a password reset or security notice is written to the log, never sent.
+proxy:
+  host: api-next.splitcart.com.au
+
+env:
+  clear:
+    ALLOWED_HOSTS: api-next.splitcart.com.au
+    API_SERVER_URL: https://api-next.splitcart.com.au
+    CSRF_TRUSTED_ORIGINS: https://www.splitcart.com.au,https://splitcart.com.au,https://api-next.splitcart.com.au
+    DB_NAME: splitcart_rehearsal
+    DB_USER: splitcart_rehearsal
+    EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+  # Replaces production's list (Kamal merges a destination's arrays by replacing them): no EMAIL_HOST_PASSWORD.
+  secret:
+    - SECRET_KEY
+    - DB_PASSWORD
+    - FTP_PROXY_SECRET
+    - INTERNAL_API_KEY
+
+volumes:
+  - splitcart_inboxes_rehearsal:/app/pipeline/data/inboxes
+  - splitcart_tables_rehearsal:/app/pipeline/tables

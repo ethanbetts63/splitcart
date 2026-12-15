@@ -1,0 +1,104 @@
+# Kamal: the API on the OVH server (ftd-syd-1), behind Cloudflare Tunnel. Prepared 15 Dec 2026, not live:
+# api.splitcart.com.au still points at PythonAnywhere. See _docs/deployment.md and
+# redesigns/.notes/backend-hosting-runbook.md (outside this repository).
+#
+# Rehearsal first: `kamal-ftd setup -d rehearsal` (config/deploy.rehearsal.yml, api-next.splitcart.com.au).
+# Secrets come from Bitwarden Secrets Manager (.kamal/secrets*): run Kamal as `kamal-ftd` (../ftd-infra/bin).
+service: splitcart
+image: splitcart-api
+minimum_version: 2.12.0
+
+servers:
+  web:
+    hosts:
+      - 51.161.180.16
+    options:
+      # Hard caps; set again from the rehearsal's `docker stats`. The CPU cap keeps the cart optimiser's LP solve
+      # (PuLP's CBC) from starving the other sites.
+      memory: 700m
+      cpus: 1.5
+
+proxy:
+  host: api.splitcart.com.au
+  app_port: 8000
+  # TLS ends at Cloudflare; the tunnel carries it from there.
+  ssl: false
+  # Pass on Cloudflare's X-Forwarded-Proto (SECURE_PROXY_SSL_HEADER) and X-Forwarded-For.
+  forward_headers: true
+  response_timeout: 60
+  healthcheck:
+    # config.middleware.UpCheckMiddleware: answers whatever the Host, over plain HTTP, runs SELECT 1.
+    path: /up
+    interval: 2
+    timeout: 3
+  buffering:
+    # Under Cloudflare's 100 MB request limit; the pipeline's gzipped JSONL uploads are far below it.
+    max_request_body: 50_000_000
+  logging:
+    request_headers:
+      - CF-Connecting-IP
+      - CF-Ray
+      - User-Agent
+  run:
+    # kamal-proxy opens no host port: cloudflared reaches it on Docker's network, and Docker's published ports
+    # would bypass the firewall. Every site on the server must carry this same run block.
+    publish: false
+
+registry:
+  # Kamal's own registry on the Mac; the server pulls through the SSH connection. No account, no password.
+  server: localhost:5555
+
+builder:
+  # The server is amd64; this Mac is arm64 (Colima with Rosetta).
+  arch: amd64
+  # freetheplatform is private: a read-only token, mounted for one build step (Dockerfile).
+  secrets:
+    - GITHUB_TOKEN
+
+ssh:
+  user: deploy
+  keys:
+    - ~/.ssh/ovh_ftd_ed25519
+  keys_only: true
+
+env:
+  clear:
+    DEBUG: "False"
+    SITE_URL: https://www.splitcart.com.au
+    ALLOWED_HOSTS: api.splitcart.com.au
+    API_SERVER_URL: https://api.splitcart.com.au
+    # infra-mysql: the MySQL 8.4 accessory, reachable only on Docker's private "kamal" network.
+    DB_HOST: infra-mysql
+    DB_PORT: "3306"
+    DB_NAME: splitcart
+    DB_USER: splitcart
+    # Only Cloudflare can reach this server, so its CF-Connecting-IP is the visitor's address.
+    TRUST_CF_CONNECTING_IP: "true"
+    # gunicorn workers (config/gunicorn_conf.py).
+    WEB_CONCURRENCY: "2"
+  secret:
+    - SECRET_KEY
+    - DB_PASSWORD
+    # The same value the splitcart Worker holds.
+    - FTP_PROXY_SECRET
+    # The same value the local pipeline holds (scraping uploads, translation-table fetches, exports).
+    - INTERNAL_API_KEY
+    # Gmail SMTP app password (password-reset and account-security mail; outbound port 587).
+    - EMAIL_HOST_PASSWORD
+
+volumes:
+  # The upload views' inboxes, which `manage.py update` reads and empties.
+  - splitcart_inboxes:/app/pipeline/data/inboxes
+  # The translation tables `update` writes and the local scraper fetches (linked from pipeline/data; Dockerfile).
+  - splitcart_tables:/app/pipeline/tables
+
+# Old containers kept for `kamal rollback`; 3 keeps the 75 GB disk comfortable.
+retain_containers: 3
+# The first boot runs migrations.
+deploy_timeout: 120
+drain_timeout: 30
+
+aliases:
+  console: app exec --interactive --reuse "python manage.py shell"
+  manage: app exec --reuse python manage.py
+  logs: app logs -f

@@ -63,3 +63,28 @@ Since freethedesk left Vercel on 2026-12-15, `npm run check:baseline` reports
 `@vercel/analytics` as drift (freethedesk has none). Its fix belongs in the
 registry's `baseline-drift.mjs` (freethedesk scoped the package to the repos
 still on Vercel in its own copy, `27f7fa9`), then a re-sync here.
+
+## The move to the OVH server (prepared on `ovh-prep`, 2026-12-15)
+
+The container, Kamal config and `/api/health/` are on the local branch
+`ovh-prep` ([`deployment.md`](deployment.md), "OVH server (Kamal)"); the
+checklist is `../ftd-infra/sites/splitcart.md`. Still open:
+
+- Merge `ovh-prep` (the owner's call) and deploy it to PythonAnywhere first: it
+  must behave there exactly as today. Bump `requirements.txt` there too
+  (gunicorn and whitenoise; WhiteNoise's middleware needs the package).
+- At the switch-over, move the Worker's `placement` in
+  `frontend/wrangler.jsonc` from `aws:us-east-1` to `aws:ap-southeast-2`
+  (beside Sydney), then `npm run deploy`. Not before: until then Django is in
+  the US.
+- Check from the server that Gmail's SMTP (`smtp.gmail.com:587`) is reachable
+  before the switch-over; password resets depend on it.
+- The local pipeline's `API_SERVER_URL` stays `https://api.splitcart.com.au`.
+  Its calls (the uploads, the translation tables, the exports) reach the new
+  server through Cloudflare, so Bot Fight Mode must stay off for the zone.
+- `pipeline/tests/command_tests/test_update_command.py::...preserves_files`
+  asserts a Windows path (`pipeline\data\archive\...`) and fails on macOS and
+  Linux.
+- The 20 PuLP tests fail on an Apple Silicon Mac without Rosetta (PuLP's
+  bundled CBC is x86-64). The container is amd64 Linux; check a cart optimise
+  in the rehearsal.

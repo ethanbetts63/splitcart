@@ -62,3 +62,46 @@ www" Redirect Rule, and add back the two DNS records the move replaced, both DNS
 only, TTL Auto: apex A `216.198.79.1` and `www` CNAME
 `b603950c0d3ab8b5.vercel-dns-017.com`. Vercel's own apex-to-www redirect (307)
 then applies again. Retiring Vercel is in `to_do.md`.
+
+## OVH server (Kamal): prepared, not live
+
+Since 2026-12-15 (branch `ovh-prep`, not merged) the API can be built as a
+container and deployed with Kamal to the shared OVH server `ftd-syd-1`, behind
+Cloudflare Tunnel, the way freethedesk moved. Nothing serves from it:
+`api.splitcart.com.au` is still PythonAnywhere, where every change here is
+inert or unchanged. The plan and cut-over checklist are in
+`../ftd-infra/sites/splitcart.md`; the runbook is
+`redesigns/.notes/backend-hosting-runbook.md`, outside this repository.
+
+- **Files**: `Dockerfile` (Python 3.12 slim trixie; freetheplatform through a
+  build secret that never reaches a layer), `.dockerignore`,
+  `bin/docker-entrypoint` (migrate and `check --deploy --fail-level WARNING`
+  before gunicorn), `config/gunicorn_conf.py` (2 workers × 2 threads),
+  `config/deploy.yml` and the rehearsal destination
+  `config/deploy.rehearsal.yml` (`api-next.splitcart.com.au`), and
+  `.kamal/secrets*`, which hold Bitwarden Secrets Manager lookups only
+  (`SPLITCART_<NAME>`, `SPLITCART_REHEARSAL_<NAME>`). Run Kamal as `kamal-ftd`.
+- **Health**: `/up` (`config.middleware.UpCheckMiddleware`, first in
+  `MIDDLEWARE`) is kamal-proxy's check: it answers before the host check and
+  the SSL redirect, runs `SELECT 1`, and isn't answered through Cloudflare.
+  `/api/health/` is the uptime monitor's: 200 while the database answers, 503
+  when it doesn't, never throttled.
+- **Visitor address**: `TRUST_CF_CONNECTING_IP=true` (set only in the
+  container) turns on `config.middleware.CloudflareClientMiddleware`, which
+  makes Cloudflare's `CF-Connecting-IP` the request's address. It runs before
+  `ForwardedClientMiddleware`, so the Worker's verified `X-FTP-Client-IP`
+  still wins; `check --deploy` warns (`splitcart.W001`/`W002`) if it is
+  missing or out of order.
+- **Settings from the environment**, with today's values as the defaults:
+  `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `EMAIL_BACKEND` (the rehearsal
+  uses the console backend and has no Gmail password). WhiteNoise serves the
+  static files; `LOGGING` sends everything to stderr.
+- **Files on the server**: the upload inboxes are the volume
+  `splitcart_inboxes` (`/app/pipeline/data/inboxes`); the two translation
+  tables `update` writes are links from `pipeline/data/` into the volume
+  `splitcart_tables`. The tracked seeds under `pipeline/data/` are in the
+  image.
+- **Server-side commands** run in the container:
+  `kamal-ftd app exec --reuse "python manage.py update --products"`, and so on.
+  `reset_db --server` does a `git pull`, which means nothing in a container;
+  deploy instead, then run its other steps by hand.

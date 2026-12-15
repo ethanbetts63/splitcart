@@ -14,13 +14,15 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 
 DEBUG = os.getenv('DEBUG') == 'True'
 
+# Comma-separated ALLOWED_HOSTS from the environment where one is set (the OVH server's container names only its
+# own api. host); otherwise the list PythonAnywhere has always used.
 ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    'ethanbetts.pythonanywhere.com',
-    'splitcart.com.au',
-    'www.splitcart.com.au',
-    'api.splitcart.com.au',
+    host.strip()
+    for host in os.getenv(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,ethanbetts.pythonanywhere.com,splitcart.com.au,www.splitcart.com.au,api.splitcart.com.au",
+    ).split(",")
+    if host.strip()
 ]
 
 
@@ -68,7 +70,14 @@ INSTALLED_APPS = [
 # way but is applied deliberately, to a view whose answer does not depend on who
 # is asking. Per-caller endpoints additionally carry never_cache.
 MIDDLEWARE = [
+    # The OVH server's deploy health check: answers before the host check and the SSL redirect.
+    "config.middleware.UpCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # Admin and DRF static files, in the container and on PythonAnywhere alike.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    # Behind Cloudflare Tunnel only (TRUST_CF_CONNECTING_IP): the visitor's address from CF-Connecting-IP.
+    # Before the next one, so a Server Action's verified address still wins.
+    "config.middleware.CloudflareClientMiddleware",
     # First after SecurityMiddleware, so every later reader -- DRF's throttle
     # key, the lockout's log lines -- sees the visitor's address rather than
     # Vercel's on a call from the frontend's server. See FTP_SECURITY below.
@@ -166,6 +175,19 @@ STATIC_URL = "static/"
 # which the Next migration removed. The only static files Django still serves
 # are the admin's and DRF's, which APP_DIRS finders already find.
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Hashed, compressed static files served by WhiteNoise wherever DEBUG is off. Chosen from DEBUG at import, not
+# left to the test runner (which turns DEBUG off later): local work and the suite read the plain files, while
+# `collectstatic` on a server and in the container image writes the manifest production reads.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        )
+    },
+}
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -244,6 +266,22 @@ SIMPLE_JWT = ftp_auth_conf.simple_jwt(FTP_AUTH)
 # ../freetheplatform/_docs/security-standard.md section 6.
 FTP_SECURITY = {"PROXY_SECRET": os.environ.get("FTP_PROXY_SECRET")}
 
+# On only on the OVH server, where Cloudflare Tunnel is the one way in and so Cloudflare's CF-Connecting-IP is
+# the visitor's address (config.middleware.CloudflareClientMiddleware). Off on PythonAnywhere, where `api.`
+# is DNS-only and anybody can send the header.
+TRUST_CF_CONNECTING_IP = os.getenv("TRUST_CF_CONNECTING_IP", "false").lower() == "true"
+
+# Everything to stderr, so `kamal app logs` (and PythonAnywhere's error log) shows Django's and the package's
+# warnings and errors. Django's own default sends nothing anywhere when DEBUG is off.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{levelname} {name}: {message}", "style": "{"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": os.getenv("LOG_LEVEL", "INFO")},
+    "loggers": {"django": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+}
+
 # Where a reset link points, and who hears about an account under attack.
 SITE_URL = os.getenv("SITE_URL", "https://www.splitcart.com.au")
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "ethan.betts.dev@gmail.com")
@@ -291,14 +329,19 @@ DEV_FRONTEND_ORIGINS = [
 # `/api/*` rewrite, and the frontend's server calls it server to server, so no
 # request this API should answer is cross-origin. The writes those carry still
 # name the frontend in `Origin`, which is what this list is for.
+# Comma-separated from the environment where set (the rehearsal adds its api-next host); otherwise today's list.
 CSRF_TRUSTED_ORIGINS = [
-    "https://www.splitcart.com.au",
-    "https://splitcart.com.au",
-    "https://api.splitcart.com.au",
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://www.splitcart.com.au,https://splitcart.com.au,https://api.splitcart.com.au",
+    ).split(",")
+    if origin.strip()
 ] + (DEV_FRONTEND_ORIGINS + [DEV_API_SERVER_URL] if DEBUG else [])
 
 # Email settings
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Overridable so the OVH rehearsal can't send real mail (it sets the console backend and no password).
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 DEFAULT_FROM_EMAIL = 'ethan.betts.dev@gmail.com'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
@@ -347,9 +390,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 if not DEBUG:
-    # PythonAnywhere terminates TLS in front of Django, so without this
-    # request.is_secure() is False for every request and the redirect below
-    # would loop.
+    # PythonAnywhere (on the OVH server, Cloudflare) terminates TLS in front of
+    # Django, so without this request.is_secure() is False for every request
+    # and the redirect below would loop.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 63072000

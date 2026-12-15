@@ -38,3 +38,10 @@ djangorestframework-simplejwt==5.5.1  # freetheplatform.auth's tokens; pinned he
 PuLP==3.2.1  # The LP solver behind the cart split; reached by /api/carts/<id>/optimize/.
 pillow==11.3.0  # manage.py resize_images.
 requests==2.32.4  # Server-side HTTP in the pipeline's barcode prefill.
+
+# --- the container on the OVH server ---
+# The application server and static files there (Kamal; see _docs/deployment.md).
+# PythonAnywhere runs its own WSGI server and ignores gunicorn; WhiteNoise
+# serves the admin's and DRF's static files there too.
+gunicorn
+whitenoise
