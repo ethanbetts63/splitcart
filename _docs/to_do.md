@@ -47,25 +47,15 @@ count at `https://api.splitcart.com.au/api/products/indexable/`. If scrapes stay
 months apart, the window has to grow to match, or every page drops back to
 `noindex` two weeks after each one.
 
-## Finish the move to Cloudflare Workers (started 2026-12-15)
+## Retire Vercel once the Worker has run a week
 
-The frontend builds for both hosts (`1679d14a`) and runs on the Worker `splitcart`
-at https://splitcart.ethanbetts63.workers.dev, deployed with `cd frontend; npm run deploy`.
-`www.splitcart.com.au` is still served by Vercel. Left, in order:
-
-1. **`FTP_PROXY_SECRET`** as a Secret on the Worker (Cloudflare → Workers →
-   splitcart → Settings → Variables and Secrets), the same value as Vercel's and
-   the server's `.env`. Until then the Worker sends Django no visitor address.
-2. **Nameservers.** The zone `splitcart.com.au` is on Cloudflare (Free), pending,
-   with the three records Crazy Domains serves copied DNS only: apex A
-   `216.198.79.1`, `www` CNAME `b603950c0d3ab8b5.vercel-dns-017.com`, `api` CNAME
-   `webapp-2801016.pythonanywhere.com`. At Crazy Domains replace
-   `ns1/ns2.crazydomains.com` with `gina.ns.cloudflare.com` and
-   `hans.ns.cloudflare.com`. Nothing changes for visitors when it activates.
-3. **Cut over** once the zone is active: the Worker's Custom Domains for `www` and
-   the apex, the apex-to-www Redirect Rule (Vercel's is a 307), Always Use HTTPS,
-   Web Analytics; then a live check, the deployment doc, and `AGENTS.md`'s "the
-   frontend to Vercel".
+The frontend moved to Cloudflare Workers on 2026-12-15
+([`deployment.md`](deployment.md)); the Vercel project still builds on every push
+as the rollback. Once the Worker has served a week without trouble, and the
+owner agrees: delete the Vercel project (and its `FTP_PROXY_SECRET`), then
+remove `@vercel/analytics`, `frontend/src/lib/deploy.ts`'s Vercel branch,
+`frontend/scripts/vercel-install.sh` and the "Vercel, kept as the rollback"
+section of `deployment.md`.
 
 ## check:baseline fails on @vercel/analytics
 

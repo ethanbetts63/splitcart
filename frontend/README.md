@@ -2,8 +2,9 @@
 
 The public SplitCart site: product search and browsing, the cart, substitution
 approval, and the optimised shopping plan. It is a **Next.js 16 App Router**
-application deployed to Vercel at https://www.splitcart.com.au/, talking to the
-Django API at `api.splitcart.com.au`.
+application deployed to Cloudflare Workers at https://www.splitcart.com.au/
+([`../_docs/deployment.md`](../_docs/deployment.md)), talking to the Django API
+at `api.splitcart.com.au`.
 
 Agents should read [`AGENTS.md`](AGENTS.md) alongside this file.
 
@@ -17,7 +18,7 @@ Agents should read [`AGENTS.md`](AGENTS.md) alongside this file.
 | Components   | Radix primitives under `src/components/common/`, originally from `shadcn`     |
 | Server state | TanStack Query, provided in `src/app/providers.tsx`                           |
 | Client state | React context: `AuthContext`, `CartContext`, `DialogContext`                  |
-| Analytics    | `@vercel/analytics`                                                           |
+| Analytics    | Cloudflare Web Analytics (zone-injected); `@vercel/analytics` on Vercel only  |
 
 ## Run it
 

@@ -197,16 +197,18 @@ The frontend reads `DJANGO_API_URL` (where its server and its `/api/*` proxy
 reach Django) and `NEXT_PUBLIC_SITE_URL` from `frontend/.env.local`.
 
 `FTP_PROXY_SECRET` is one random value of 32 or more characters, set in both
-environments in production: Vercel's (server-only, never `NEXT_PUBLIC_`) and
-the PythonAnywhere web app's. With it, Django believes the visitor's address the
+environments in production: the Cloudflare Worker's (a dashboard Secret, never
+`NEXT_PUBLIC_` and never in `wrangler.jsonc`) and the PythonAnywhere web app's. With it, Django believes the visitor's address the
 frontend forwards, so per-IP throttles are per visitor; without it every request
-is attributed to Vercel and `scripts/check-security.sh` warns.
+is attributed to the frontend's host and `scripts/check-security.sh` warns.
 
 ## Deployment
 
 The Django API is deployed to PythonAnywhere and served at
-`api.splitcart.com.au`. The Next.js frontend is deployed to Vercel and served
-at `www.splitcart.com.au`. Django does not serve the frontend.
+`api.splitcart.com.au`. The Next.js frontend is deployed to Cloudflare Workers
+and served at `www.splitcart.com.au`; see
+[`_docs/deployment.md`](_docs/deployment.md). Django does not serve the
+frontend.
 
 On the API host:
 

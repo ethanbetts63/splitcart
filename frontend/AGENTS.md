@@ -39,7 +39,7 @@ does not.
   `lib/catalogue.ts`, the Server Actions via `serverApiFetch`, and `proxy.ts`.
 - The browser calls only `/api/*` on its own origin. `src/proxy.ts` rewrites
   that to Django and attaches the visitor's address beside `FTP_PROXY_SECRET`,
-  so Django's per-IP throttles key on the visitor rather than on Vercel. There
+  so Django's per-IP throttles key on the visitor rather than on the host. There
   is no `NEXT_PUBLIC_` API variable and no CORS.
 - Sessions are `freetheplatform.auth`'s HttpOnly cookies, `splitcart_access`
   and `splitcart_refresh`; no script can read them. `services/apiClient.ts`
