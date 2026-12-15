@@ -1,12 +1,12 @@
-import { CLIENT_IP_HEADER, PROXY_SECRET_HEADER, clientIpFrom } from '@freetheplatform/web-security';
+import { CLIENT_IP_HEADER, PROXY_SECRET_HEADER } from '@freetheplatform/web-security';
 import { NextResponse, type NextRequest } from 'next/server';
-import { SERVER_API_BASE_URL } from '@/lib/serverApi';
+import { SERVER_API_BASE_URL, visitorAddressFrom } from '@/lib/serverApi';
 
 /**
  * The browser's way to Django: `/api/*`, same-origin, rewritten here.
  *
  * A `next.config` rewrite would reach Django too, but it cannot add a header,
- * so every browser call would arrive from Vercel's egress address. On most of
+ * so every browser call would arrive from the host's egress address. On most of
  * the family that residual is tolerable (security-standard.md §6). Here it is
  * not: splitcart is used signed out, its cart and optimiser rates are per
  * address, and one shared address would make `cart-optimize`'s 60 an hour a
@@ -16,7 +16,8 @@ import { SERVER_API_BASE_URL } from '@/lib/serverApi';
  * `serverApiFetch` sends from a Server Action.
  *
  * A caller's own copies of either header are always dropped. With no secret
- * configured neither is sent, and Django sees Vercel, as before.
+ * configured neither is sent, and Django sees the host's egress address. The
+ * visitor's address is read by the host's own rule (`visitorAddressFrom`).
  *
  * No route here is behind a session: there is no account page, and the cart
  * works signed out. So there is no `createProxy` edge check, because it would
@@ -30,7 +31,7 @@ export function proxy(request: NextRequest) {
   headers.delete(CLIENT_IP_HEADER);
   headers.delete(PROXY_SECRET_HEADER);
   const secret = process.env.FTP_PROXY_SECRET;
-  const clientIp = clientIpFrom(request.headers);
+  const clientIp = visitorAddressFrom(request.headers);
   if (secret && clientIp) {
     headers.set(CLIENT_IP_HEADER, clientIp);
     headers.set(PROXY_SECRET_HEADER, secret);

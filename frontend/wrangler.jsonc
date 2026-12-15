@@ -1,0 +1,34 @@
+// The front end on Cloudflare Workers, through OpenNext (../_docs/deployment.md). Deploy with `npm run deploy`,
+// which builds the pushed main and runs `opennextjs-cloudflare deploy`; never bare `wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "splitcart",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // OpenNext calls itself through this binding; the service is this Worker's own name.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "splitcart" }],
+  // The ISR cache (open-next.config.ts). `opennextjs-cloudflare deploy` fills it with the build's prerendered pages.
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "splitcart-opennext-cache" },
+  ],
+  // The queue that regenerates a stale ISR page in the background.
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // Beside PythonAnywhere (us-east-1): pages and the /api/* rewrite call Django, so the Worker runs next to Django
+  // rather than next to the visitor.
+  "placement": { "region": "aws:us-east-1" },
+  "observability": { "enabled": true },
+  // Plain settings only, all public. `npm run deploy` also builds with them, since NEXT_PUBLIC_SITE_URL and the CSP
+  // (DEPLOY_HOST) are fixed at build time. The one secret, FTP_PROXY_SECRET, is set in the Cloudflare dashboard
+  // (Workers, splitcart, Settings, Variables and Secrets), never here; a deploy keeps it.
+  "vars": {
+    "DEPLOY_HOST": "cloudflare",
+    "DJANGO_API_URL": "https://api.splitcart.com.au",
+    "NEXT_PUBLIC_SITE_URL": "https://www.splitcart.com.au",
+  },
+  "dev": { "port": 4895 },
+}

@@ -29,3 +29,8 @@ dist-ssr
 # bare `.env`; until now these were untracked only because `*.local` above
 # happens to match, which is luck rather than a rule.
 .env*.local
+
+# The Cloudflare build (OpenNext) and Wrangler's local state; .dev.vars* is Wrangler's own env file.
+.open-next/
+.wrangler/
+.dev.vars*

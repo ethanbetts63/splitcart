@@ -19,3 +19,7 @@ next-env.d.ts
 # Synced byte-for-byte from freetheplatform/frontend/registry/. Formatting a
 # copy here would show up as registry drift on the next sync check.
 scripts/baseline/
+
+# The Cloudflare build (OpenNext) and Wrangler's local state.
+.open-next
+.wrangler

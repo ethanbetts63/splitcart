@@ -1,6 +1,26 @@
 import { securityHeaders } from '@freetheplatform/web-security';
 import type { NextConfig } from 'next';
 
+/**
+ * Which host this build is for. `npm run deploy` builds with the Worker's own variables from wrangler.jsonc, so
+ * DEPLOY_HOST is `cloudflare` there and unset on Vercel. Read here only for the CSP, which is fixed at build time; the
+ * running site reads it through lib/deploy.
+ */
+const ON_CLOUDFLARE = process.env.DEPLOY_HOST === 'cloudflare';
+
+/**
+ * Each host's own analytics script. Vercel Analytics: on Vercel the tag is same-origin
+ * (`/_vercel/insights/script.js`), but `next dev` loads `script.debug.js` from va.vercel-scripts.com, and `headers()`
+ * applies in development too. Cloudflare Web Analytics, which the zone injects into the Worker's pages: the beacon
+ * script, and the host it reports to.
+ */
+const HOST_ANALYTICS = ON_CLOUDFLARE
+  ? {
+      script: ['https://static.cloudflareinsights.com'],
+      connect: ['https://cloudflareinsights.com'],
+    }
+  : { script: ['https://va.vercel-scripts.com'], connect: [] };
+
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   images: {
@@ -18,14 +38,8 @@ const nextConfig: NextConfig = {
           allowInlineStyles: true,
 
           hosts: {
-            script: [
-              // Vercel Analytics. On Vercel the tag is same-origin
-              // (`/_vercel/insights/script.js`), but `next dev` loads
-              // `script.debug.js` from here instead, and `headers()` applies in
-              // development too — omit it and every local page load reports a
-              // CSP refusal that does not exist in production.
-              'https://va.vercel-scripts.com',
-            ],
+            // The host's analytics (HOST_ANALYTICS above).
+            script: HOST_ANALYTICS.script,
             img: [
               // Product photography, served straight from each chain's own CDN.
               // Nothing here goes through `next/image`: every tile renders a
@@ -45,8 +59,10 @@ const nextConfig: NextConfig = {
               'https://dm.apac.cms.aldi.cx',
               'https://productimages.coles.com.au',
             ],
-            // No `connect` hosts: the browser calls only `/api/*` on its own origin,
-            // which `proxy.ts` rewrites to Django, so `'self'` covers it.
+            // Only the host's analytics: the browser calls Django only through
+            // `/api/*` on its own origin, which `proxy.ts` rewrites, so `'self'`
+            // covers it.
+            connect: HOST_ANALYTICS.connect,
           },
         }),
       },

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '../index.css';
 import { Analytics } from '@vercel/analytics/next';
+import { onCloudflare } from '@/lib/deploy';
 import { SITE_NAME, SITE_URL } from '@/lib/siteConfig';
 import { AppProviders } from './providers';
 import { AppShell } from './shell';
@@ -31,7 +32,9 @@ export default function RootLayout({
         <AppProviders>
           <AppShell>{children}</AppShell>
         </AppProviders>
-        <Analytics />
+        {/* Vercel's script is served by Vercel alone and 404s on the Worker, where the zone injects Cloudflare Web
+            Analytics instead. */}
+        {!onCloudflare() && <Analytics />}
       </body>
     </html>
   );
