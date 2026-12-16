@@ -1,5 +1,5 @@
-# Kamal: the API on the OVH server (ftd-syd-1), behind Cloudflare Tunnel. Prepared 15 Dec 2026, not live:
-# api.splitcart.com.au still points at PythonAnywhere. See _docs/deployment.md and
+# Kamal: the API on the OVH server (ftd-syd-1), behind Cloudflare Tunnel. Live since 16 Dec 2026 (PythonAnywhere is
+# the rollback until 30 Dec). See _docs/deployment.md and
 # redesigns/.notes/backend-hosting-runbook.md (outside this repository).
 #
 # Rehearsal first: `kamal-ftd setup -d rehearsal` (config/deploy.rehearsal.yml, api-next.splitcart.com.au).

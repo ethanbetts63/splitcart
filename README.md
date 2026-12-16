@@ -204,8 +204,9 @@ is attributed to the frontend's host and `scripts/check-security.sh` warns.
 
 ## Deployment
 
-The Django API is deployed to PythonAnywhere and served at
-`api.splitcart.com.au`. The Next.js frontend is deployed to Cloudflare Workers
+The Django API runs on the OVH server `ftd-syd-1` (Kamal, behind Cloudflare
+Tunnel) since 2026-12-16 and is served at `api.splitcart.com.au`; the
+PythonAnywhere set-up below is kept as the rollback until 2026-12-30. The Next.js frontend is deployed to Cloudflare Workers
 and served at `www.splitcart.com.au`; see
 [`_docs/deployment.md`](_docs/deployment.md). Django does not serve the
 frontend.

@@ -18,9 +18,9 @@
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
-  // Beside PythonAnywhere (us-east-1): pages and the /api/* rewrite call Django, so the Worker runs next to Django
-  // rather than next to the visitor.
-  "placement": { "region": "aws:us-east-1" },
+  // Beside the API on the OVH server in Sydney (since 16 Dec 2026; before that PythonAnywhere, aws:us-east-1): pages
+  // and the /api/* rewrite call Django, so the Worker runs next to Django rather than next to the visitor.
+  "placement": { "region": "aws:ap-southeast-2" },
   "observability": { "enabled": true },
   // Plain settings only, all public. `npm run deploy` also builds with them, since NEXT_PUBLIC_SITE_URL and the CSP
   // (DEPLOY_HOST) are fixed at build time. The one secret, FTP_PROXY_SECRET, is set in the Cloudflare dashboard

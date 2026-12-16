@@ -13,7 +13,7 @@ optimisation, and the public site.
 
 The repository is a monorepo: a Django REST API at the root and a Next.js App
 Router frontend under `frontend/`. The two deploy separately — the API to
-PythonAnywhere at `api.splitcart.com.au`, the frontend to Cloudflare Workers
+the OVH server `ftd-syd-1` (Kamal) at `api.splitcart.com.au`, the frontend to Cloudflare Workers
 at `www.splitcart.com.au` ([`_docs/deployment.md`](_docs/deployment.md)).
 
 The sibling `../freetheplatform` repository holds reusable Django capabilities

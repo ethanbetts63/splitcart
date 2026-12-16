@@ -1,8 +1,10 @@
 # Deployment
 
-The backend (Django, `api.splitcart.com.au`) runs on PythonAnywhere; see the
-README's Deployment section. The frontend runs on Cloudflare Workers since
-2026-12-15; before that it was on Vercel.
+The backend (Django, `api.splitcart.com.au`) runs on the OVH server
+`ftd-syd-1` since 2026-12-16, deployed with Kamal behind Cloudflare Tunnel
+(below); before that it ran on PythonAnywhere, kept (disabled) as the rollback
+until 2026-12-30. The frontend runs on Cloudflare Workers since 2026-12-15;
+before that it was on Vercel.
 
 ## Frontend (Cloudflare Workers)
 
@@ -28,20 +30,22 @@ npm run deploy
   `NEXT_PUBLIC_SITE_URL`.
 - **The one secret**, `FTP_PROXY_SECRET`, is a Secret on the Worker in the
   dashboard only (Workers → splitcart → Settings → Variables and Secrets), the
-  same value as the PythonAnywhere web app's. Never put it in `wrangler.jsonc`;
+  same value as the API's (`SPLITCART_FTP_PROXY_SECRET` on the OVH server). Never put it in `wrangler.jsonc`;
   the dashboard's "update your configuration" note about it is expected, and a
   deploy keeps it. On Cloudflare the visitor's address comes from
   `cf-connecting-ip` (`frontend/src/lib/serverApi.ts`, `visitorAddressFrom`).
 - **Domains**: `www.splitcart.com.au` and `splitcart.com.au` are the Worker's
   Custom Domains. The apex goes to `www` by the zone's Redirect Rule "apex to
   www" (307, as Vercel did, query kept); "Always Use HTTPS" sends `http` to
-  `https`. `api.splitcart.com.au` is unchanged: a DNS-only CNAME to
-  `webapp-2801016.pythonanywhere.com`.
+  `https`. `api.splitcart.com.au` is the tunnel `ftd-syd-1`'s published
+  application (to `http://kamal-proxy:80`) since 2026-12-16; before that a
+  DNS-only CNAME to `webapp-2801016.pythonanywhere.com` (the rollback value).
 - **DNS** is on Cloudflare (Free plan) since 2026-12-15; the domain is still
   registered at Crazy Domains, with nameservers `gina.ns.cloudflare.com` and
   `hans.ns.cloudflare.com`.
-- **Placement**: `aws:us-east-1`, beside PythonAnywhere, since pages and the
-  `/api/*` rewrite call Django.
+- **Placement**: `aws:ap-southeast-2`, beside the API in Sydney, since pages and
+  the `/api/*` rewrite call Django (`aws:us-east-1` while it was on
+  PythonAnywhere).
 - **ISR**: the cache is the R2 bucket `splitcart-opennext-cache`, filled with
   the prerendered pages on every deploy; the Durable Object queue
   (`DOQueueHandler`) regenerates stale pages in the background.
@@ -63,13 +67,13 @@ only, TTL Auto: apex A `216.198.79.1` and `www` CNAME
 `b603950c0d3ab8b5.vercel-dns-017.com`. Vercel's own apex-to-www redirect (307)
 then applies again. Retiring Vercel is in `to_do.md`.
 
-## OVH server (Kamal): prepared, not live
+## OVH server (Kamal): live since 2026-12-16
 
-Since 2026-12-15 (branch `ovh-prep`, not merged) the API can be built as a
-container and deployed with Kamal to the shared OVH server `ftd-syd-1`, behind
-Cloudflare Tunnel, the way freethedesk moved. Nothing serves from it:
-`api.splitcart.com.au` is still PythonAnywhere, where every change here is
-inert or unchanged. The plan and cut-over checklist are in
+The API runs as a container, deployed with Kamal to the shared OVH server
+`ftd-syd-1`, behind Cloudflare Tunnel, the way freethedesk moved. Prepared on
+2026-12-15, switched over on 2026-12-16. Deploy with `kamal-ftd deploy` (or, on
+a slow link, `ftd-infra/bin/server-build` then
+`kamal-ftd app boot --version <sha>`). The plan and the rollback steps are in
 `../ftd-infra/sites/splitcart.md`; the runbook is
 `redesigns/.notes/backend-hosting-runbook.md`, outside this repository.
 
