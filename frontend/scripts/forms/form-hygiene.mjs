@@ -9,13 +9,15 @@
  * 3. `DJANGO_API_URL` is read only by the files that own it, or an app ends up half on `localhost` (may resolve IPv6-first) and half on `127.0.0.1`.
  * 4. Only the local wrapper imports the package `serverApiFetch` (by name or namespace), and its `forwardCookies` is
  *    exactly the session cookies, with no second allowlist: a Server Action reads the whole jar, so without it
- *    analytics, consent and capability cookies would go to Django.
+ *    analytics, consent and capability cookies would go to Django. The names live in `lib/sessionCookies.ts`
+ *    (security-standard.md §16), which the wrapper imports; a site that has not split that file out yet still
+ *    declares them in the wrapper, and that is read instead.
  *
  * These catch honest mistakes, not adversaries. Whether ceilings use the right kinds or a track was chosen correctly
  * is review's job (FORMS-3).
  */
-import { readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, posix as posixPath, relative, sep } from 'node:path';
 import { walk } from './walk.mjs';
 
 /** Every `z.string(...)` call with its full method chain, found by balanced parentheses so a prettier-wrapped chain is one chain. Exported for tests. */
@@ -64,6 +66,7 @@ export function findFormHygieneProblems({
   root,
   sessionCookies,
   wrapperFile = 'lib/serverApi.ts',
+  cookiesFile = 'lib/sessionCookies.ts',
   envReaders = [],
   schemaExceptions = [],
 }) {
@@ -133,19 +136,75 @@ export function findFormHygieneProblems({
   }
 
   const wrapper = readFileSync(join(source, ...wrapperFile.split('/')), 'utf8');
-  const declared = wrapper.match(/const SESSION_COOKIES\s*=\s*\[([^\]]*)\]/);
-  const literals = declared ? [...declared[1].matchAll(/'([^']*)'|"([^"]*)"/g)] : [];
-  const cookies = literals.map((m) => m[1] ?? m[2]);
-  if (!declared || !/forwardCookies:\s*SESSION_COOKIES\b/.test(wrapper)) {
+  const cookiesPath = join(source, ...cookiesFile.split('/'));
+  const split = existsSync(cookiesPath);
+  const ownerFile = split ? cookiesFile : wrapperFile;
+  const owner = split ? readFileSync(cookiesPath, 'utf8') : wrapper;
+  const forwards = /forwardCookies:\s*SESSION_COOKIES\b/.test(wrapper);
+
+  // `const SESSION_COOKIES = [...]`, optionally exported or typed. Each entry is a quoted name, or a constant
+  // holding one declared in the same file (`[ACCESS_COOKIE, REFRESH_COOKIE]`).
+  const declared = owner.match(/\bconst SESSION_COOKIES\b[^=;]*=\s*\[([^\]]*)\]/);
+  const entries = declared
+    ? declared[1]
+        .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+    : [];
+  const cookies = [];
+  const unresolved = [];
+  for (const entry of entries) {
+    const quoted = entry.match(/^'([^']*)'$|^"([^"]*)"$/);
+    const constant = /^[A-Za-z_$][\w$]*$/.test(entry)
+      ? owner.match(
+          new RegExp(
+            `\\bconst ${entry.replace(/\$/g, '\\$')}\\s*(?::[^=]*)?=\\s*(?:'([^']*)'|"([^"]*)")`,
+          ),
+        )
+      : null;
+    const found = quoted ?? constant;
+    if (found) cookies.push(found[1] ?? found[2]);
+    else unresolved.push(entry);
+  }
+
+  if (split) {
+    const imported = [
+      ...wrapper.matchAll(/import\s*(?:type\s+)?{([^}]*)}\s*from\s*['"]([^'"]+)['"]/g),
+    ].some(([, names, spec]) => {
+      if (!/\bSESSION_COOKIES\b/.test(names)) return false;
+      const target = spec.startsWith('@/')
+        ? spec.slice(2)
+        : spec.startsWith('.')
+          ? posixPath.join(posixPath.dirname(wrapperFile), spec)
+          : null;
+      return target === cookiesFile.replace(/\.tsx?$/, '');
+    });
+    if (!imported || /\bconst SESSION_COOKIES\b/.test(wrapper)) {
+      problems.push(
+        `  ${wrapperFile}\n      must import SESSION_COOKIES from ${cookiesFile}, where the session cookies\n      are named once (security-standard.md §16), and declare no list of its own.`,
+      );
+    }
+  }
+
+  if (!declared || !forwards) {
+    const missing = [
+      !declared && `${ownerFile} must declare SESSION_COOKIES, a list of names`,
+      !forwards && `${wrapperFile} must pass forwardCookies: SESSION_COOKIES`,
+    ].filter(Boolean);
     problems.push(
-      `  ${wrapperFile}\n      must pass forwardCookies: SESSION_COOKIES, with SESSION_COOKIES a\n      literal array. Name the cookies; never forward the jar.`,
+      `  ${declared ? wrapperFile : ownerFile}\n      ${missing.join(';\n      ')}.\n      Name the cookies; never forward the jar.`,
+    );
+  } else if (unresolved.length) {
+    problems.push(
+      `  ${ownerFile}\n      SESSION_COOKIES holds ${unresolved.join(', ')}, which is not a quoted name\n      or a constant holding one in the same file. Name the cookies so the\n      list can be read.`,
     );
   } else if (
     cookies.length !== sessionCookies.length ||
     sessionCookies.some((name) => !cookies.includes(name))
   ) {
     problems.push(
-      `  ${wrapperFile}\n      forwards [${cookies.join(', ')}] but the session cookies are\n      [${sessionCookies.join(', ')}]. Django reads nothing else — every extra\n      name here is a cookie leaked to it on every authenticated action.`,
+      `  ${ownerFile}\n      forwards [${cookies.join(', ')}] but the session cookies are\n      [${sessionCookies.join(', ')}]. Django reads nothing else — every extra\n      name here is a cookie leaked to it on every authenticated action.`,
     );
   }
   // One allowlist: a second forwardCookies (a spread, a wider literal) passes the checks above while forwarding more than the session.
