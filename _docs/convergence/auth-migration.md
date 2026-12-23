@@ -55,4 +55,4 @@ lands on `/reset-password/<uid>/<token>/`.
 
 ## Owed outside this repository
 
-Deploying it is the owner's: see [`../to_do.md`](../to_do.md).
+Deploying it is a to-do kept by the owner.

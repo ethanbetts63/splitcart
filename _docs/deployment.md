@@ -65,7 +65,7 @@ Domains from the Worker (Workers → splitcart → Domains), delete the "apex to
 www" Redirect Rule, and add back the two DNS records the move replaced, both DNS
 only, TTL Auto: apex A `216.198.79.1` and `www` CNAME
 `b603950c0d3ab8b5.vercel-dns-017.com`. Vercel's own apex-to-www redirect (307)
-then applies again. Retiring Vercel is in `to_do.md`.
+then applies again. Retiring Vercel is a to-do kept by the owner.
 
 ## OVH server (Kamal): live since 2026-12-16
 
