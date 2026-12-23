@@ -10,8 +10,7 @@
  * 4. Only the local wrapper imports the package `serverApiFetch` (by name or namespace), and its `forwardCookies` is
  *    exactly the session cookies, with no second allowlist: a Server Action reads the whole jar, so without it
  *    analytics, consent and capability cookies would go to Django. The names live in `lib/sessionCookies.ts`
- *    (security-standard.md §16), which the wrapper imports; a site that has not split that file out yet still
- *    declares them in the wrapper, and that is read instead.
+ *    (security-standard.md §16), which the wrapper imports; a site without that file fails the check.
  *
  * These catch honest mistakes, not adversaries. Whether ceilings use the right kinds or a track was chosen correctly
  * is review's job (FORMS-3).
@@ -136,10 +135,24 @@ export function findFormHygieneProblems({
   }
 
   const wrapper = readFileSync(join(source, ...wrapperFile.split('/')), 'utf8');
+  // One allowlist: a second forwardCookies (a spread, a wider literal) passes the checks below while forwarding more than the session.
+  const rogue = [...wrapper.matchAll(/forwardCookies\s*:\s*([^,}\r\n]+)/g)]
+    .map((m) => m[1].trim())
+    .filter((value) => value !== 'SESSION_COOKIES');
+  if (rogue.length) {
+    problems.push(
+      `  ${wrapperFile}\n      passes forwardCookies with something other than the SESSION_COOKIES\n      identifier: ${rogue.join('; ')}. One allowlist — extend SESSION_COOKIES\n      or change the standard, never a second list.`,
+    );
+  }
+
   const cookiesPath = join(source, ...cookiesFile.split('/'));
-  const split = existsSync(cookiesPath);
-  const ownerFile = split ? cookiesFile : wrapperFile;
-  const owner = split ? readFileSync(cookiesPath, 'utf8') : wrapper;
+  if (!existsSync(cookiesPath)) {
+    problems.push(
+      `  ${cookiesFile}\n      is missing. The session cookies are named once there, as\n      SESSION_COOKIES (security-standard.md §16), and ${wrapperFile}\n      imports the list from it. Create the file.`,
+    );
+    return { problems, schemaFiles };
+  }
+  const owner = readFileSync(cookiesPath, 'utf8');
   const forwards = /forwardCookies:\s*SESSION_COOKIES\b/.test(wrapper);
 
   // `const SESSION_COOKIES = [...]`, optionally exported or typed. Each entry is a quoted name, or a constant
@@ -168,52 +181,41 @@ export function findFormHygieneProblems({
     else unresolved.push(entry);
   }
 
-  if (split) {
-    const imported = [
-      ...wrapper.matchAll(/import\s*(?:type\s+)?{([^}]*)}\s*from\s*['"]([^'"]+)['"]/g),
-    ].some(([, names, spec]) => {
-      if (!/\bSESSION_COOKIES\b/.test(names)) return false;
-      const target = spec.startsWith('@/')
-        ? spec.slice(2)
-        : spec.startsWith('.')
-          ? posixPath.join(posixPath.dirname(wrapperFile), spec)
-          : null;
-      return target === cookiesFile.replace(/\.tsx?$/, '');
-    });
-    if (!imported || /\bconst SESSION_COOKIES\b/.test(wrapper)) {
-      problems.push(
-        `  ${wrapperFile}\n      must import SESSION_COOKIES from ${cookiesFile}, where the session cookies\n      are named once (security-standard.md §16), and declare no list of its own.`,
-      );
-    }
+  const imported = [
+    ...wrapper.matchAll(/import\s*(?:type\s+)?{([^}]*)}\s*from\s*['"]([^'"]+)['"]/g),
+  ].some(([, names, spec]) => {
+    if (!/\bSESSION_COOKIES\b/.test(names)) return false;
+    const target = spec.startsWith('@/')
+      ? spec.slice(2)
+      : spec.startsWith('.')
+        ? posixPath.join(posixPath.dirname(wrapperFile), spec)
+        : null;
+    return target === cookiesFile.replace(/\.tsx?$/, '');
+  });
+  if (!imported || /\bconst SESSION_COOKIES\b/.test(wrapper)) {
+    problems.push(
+      `  ${wrapperFile}\n      must import SESSION_COOKIES from ${cookiesFile}, where the session cookies\n      are named once (security-standard.md §16), and declare no list of its own.`,
+    );
   }
 
   if (!declared || !forwards) {
     const missing = [
-      !declared && `${ownerFile} must declare SESSION_COOKIES, a list of names`,
+      !declared && `${cookiesFile} must declare SESSION_COOKIES, a list of names`,
       !forwards && `${wrapperFile} must pass forwardCookies: SESSION_COOKIES`,
     ].filter(Boolean);
     problems.push(
-      `  ${declared ? wrapperFile : ownerFile}\n      ${missing.join(';\n      ')}.\n      Name the cookies; never forward the jar.`,
+      `  ${declared ? wrapperFile : cookiesFile}\n      ${missing.join(';\n      ')}.\n      Name the cookies; never forward the jar.`,
     );
   } else if (unresolved.length) {
     problems.push(
-      `  ${ownerFile}\n      SESSION_COOKIES holds ${unresolved.join(', ')}, which is not a quoted name\n      or a constant holding one in the same file. Name the cookies so the\n      list can be read.`,
+      `  ${cookiesFile}\n      SESSION_COOKIES holds ${unresolved.join(', ')}, which is not a quoted name\n      or a constant holding one in the same file. Name the cookies so the\n      list can be read.`,
     );
   } else if (
     cookies.length !== sessionCookies.length ||
     sessionCookies.some((name) => !cookies.includes(name))
   ) {
     problems.push(
-      `  ${ownerFile}\n      forwards [${cookies.join(', ')}] but the session cookies are\n      [${sessionCookies.join(', ')}]. Django reads nothing else — every extra\n      name here is a cookie leaked to it on every authenticated action.`,
-    );
-  }
-  // One allowlist: a second forwardCookies (a spread, a wider literal) passes the checks above while forwarding more than the session.
-  const rogue = [...wrapper.matchAll(/forwardCookies\s*:\s*([^,}\r\n]+)/g)]
-    .map((m) => m[1].trim())
-    .filter((value) => value !== 'SESSION_COOKIES');
-  if (rogue.length) {
-    problems.push(
-      `  ${wrapperFile}\n      passes forwardCookies with something other than the SESSION_COOKIES\n      identifier: ${rogue.join('; ')}. One allowlist — extend SESSION_COOKIES\n      or change the standard, never a second list.`,
+      `  ${cookiesFile}\n      names [${cookies.join(', ')}] but the session cookies are\n      [${sessionCookies.join(', ')}]. Django reads nothing else — every extra\n      name here is a cookie leaked to it on every authenticated action.`,
     );
   }
 
