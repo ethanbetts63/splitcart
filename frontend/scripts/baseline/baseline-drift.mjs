@@ -20,7 +20,7 @@
  *   change; that is the step becoming permanent.
  *
  * Run from any repo in the family. When the sibling repos are not present
- * (Vercel, CI, a lone clone) there is nothing to compare, so it says so and
+ * (a deploy build, CI, a lone clone) there is nothing to compare, so it says so and
  * exits 0 — the check is about the family, and only means something where
  * the family is.
  *
@@ -51,7 +51,6 @@ const PINNED = [
   // rather than be remembered: splitcart declaring an unrowed pinned package
   // fails this check in all four repos until the row catches up.
   '@freetheplatform/web-security',
-  '@vercel/analytics',
   'class-variance-authority',
   'clsx',
   'stylelint',

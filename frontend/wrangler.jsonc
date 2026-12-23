@@ -22,11 +22,10 @@
   // and the /api/* rewrite call Django, so the Worker runs next to Django rather than next to the visitor.
   "placement": { "region": "aws:ap-southeast-2" },
   "observability": { "enabled": true },
-  // Plain settings only, all public. `npm run deploy` also builds with them, since NEXT_PUBLIC_SITE_URL and the CSP
-  // (DEPLOY_HOST) are fixed at build time. The one secret, FTP_PROXY_SECRET, is set in the Cloudflare dashboard
+  // Plain settings only, all public. `npm run deploy` also builds with them, since NEXT_PUBLIC_SITE_URL and
+  // DJANGO_API_URL are fixed at build time. The one secret, FTP_PROXY_SECRET, is set in the Cloudflare dashboard
   // (Workers, splitcart, Settings, Variables and Secrets), never here; a deploy keeps it.
   "vars": {
-    "DEPLOY_HOST": "cloudflare",
     "DJANGO_API_URL": "https://api.splitcart.com.au",
     "NEXT_PUBLIC_SITE_URL": "https://www.splitcart.com.au",
   },

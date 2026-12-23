@@ -9,12 +9,12 @@
 // 2. What runs on Cloudflare is then exactly what PythonAnywhere has: the commit on origin/main.
 //
 // The build runs with the Worker's own `vars` from wrangler.jsonc, since some of them are fixed at build time:
-// NEXT_PUBLIC_SITE_URL, and DEPLOY_HOST (next.config's CSP and the layout's analytics). `npm ci` in the copy installs
+// NEXT_PUBLIC_SITE_URL and DJANGO_API_URL. `npm ci` in the copy installs
 // the private @freetheplatform/web-security over this machine's GitHub SSH access; no GH_TOKEN is needed.
 //
 // Workers serves public/ and /_next/static straight from its static assets, without running the Worker, so
 // next.config's headers() never reach those files. The same headers go into the assets' `_headers` file, read from
-// next.config itself so the two cannot drift, with the year-long cache for /_next/static that Vercel gives it.
+// next.config itself so the two cannot drift, with a year-long cache for /_next/static.
 
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -51,7 +51,7 @@ async function writeAssetHeaders(copy, vars) {
     const lines = [
       '/*',
       ...site.headers.map(({ key, value }) => `  ${key}: ${value}`),
-      // Content-hashed, so cached for good, as Vercel serves them; otherwise Workers sends `max-age=0`.
+      // Content-hashed, so cached for good; otherwise Workers sends `max-age=0`.
       '/_next/static/*',
       '  Cache-Control: public, max-age=31536000, immutable',
     ];

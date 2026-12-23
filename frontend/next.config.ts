@@ -2,24 +2,13 @@ import { securityHeaders } from '@freetheplatform/web-security';
 import type { NextConfig } from 'next';
 
 /**
- * Which host this build is for. `npm run deploy` builds with the Worker's own variables from wrangler.jsonc, so
- * DEPLOY_HOST is `cloudflare` there and unset on Vercel. Read here only for the CSP, which is fixed at build time; the
- * running site reads it through lib/deploy.
+ * Cloudflare Web Analytics, which the zone injects into the Worker's pages: the beacon script, and the host it
+ * reports to.
  */
-const ON_CLOUDFLARE = process.env.DEPLOY_HOST === 'cloudflare';
-
-/**
- * Each host's own analytics script. Vercel Analytics: on Vercel the tag is same-origin
- * (`/_vercel/insights/script.js`), but `next dev` loads `script.debug.js` from va.vercel-scripts.com, and `headers()`
- * applies in development too. Cloudflare Web Analytics, which the zone injects into the Worker's pages: the beacon
- * script, and the host it reports to.
- */
-const HOST_ANALYTICS = ON_CLOUDFLARE
-  ? {
-      script: ['https://static.cloudflareinsights.com'],
-      connect: ['https://cloudflareinsights.com'],
-    }
-  : { script: ['https://va.vercel-scripts.com'], connect: [] };
+const HOST_ANALYTICS = {
+  script: ['https://static.cloudflareinsights.com'],
+  connect: ['https://cloudflareinsights.com'],
+};
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,

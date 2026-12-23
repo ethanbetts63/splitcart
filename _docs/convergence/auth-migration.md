@@ -46,7 +46,7 @@ lands on `/reset-password/<uid>/<token>/`.
   package's lockout looks the account up by `username`.
   `users/credentials.email_credentials` returns both.
 - **The `/api/*` rewrite is in `proxy.ts`, not `next.config.ts`.** The standard
-  accepts Vercel's address as a residual on the browser path. Here it would have
+  accepts the frontend host's address as a residual on the browser path. Here it would have
   made the per-IP cart and optimiser rates one bucket for every signed-out
   shopper, so the proxy forwards the visitor's address beside
   `FTP_PROXY_SECRET`, the same pair `serverApiFetch` sends.

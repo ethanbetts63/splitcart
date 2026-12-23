@@ -1,10 +1,8 @@
 import {
-  clientIpFrom,
   type ReadableHeaders,
   serverApiFetch as sharedServerApiFetch,
 } from '@freetheplatform/web-security';
 import { cookies, headers } from 'next/headers';
-import { onCloudflare } from './deploy';
 
 /**
  * The base every server-side call to Django uses: the four ISR pages, the
@@ -25,18 +23,13 @@ export const SERVER_API_BASE_URL = process.env.DJANGO_API_URL ?? 'http://127.0.0
 export const SESSION_COOKIES = ['splitcart_access', 'splitcart_refresh'];
 
 /**
- * The visitor's address as the host's edge saw it, chosen by the deployment's own setting (`lib/deploy`), never by
- * which header turned up: either header can be sent by a visitor to the host that does not overwrite it.
- *
- * Cloudflare: `cf-connecting-ip`, which Cloudflare sets on every request and a visitor cannot. It passes the
- * visitor's own `x-real-ip` and `x-forwarded-for` through, so the shared `clientIpFrom`, which trusts those, would
- * let anyone pick the address Django throttles.
- *
- * Vercel: the shared `clientIpFrom`, safe there because Vercel overwrites both of the headers it reads.
+ * The visitor's address as Cloudflare's edge saw it: `cf-connecting-ip`, which Cloudflare sets on every request and
+ * a visitor cannot. Never the shared `clientIpFrom`: Cloudflare passes the visitor's own `x-real-ip` and
+ * `x-forwarded-for` through, so trusting those would let anyone pick the address Django throttles. Under `next dev`
+ * there is no such header, so no address is sent.
  */
 export function visitorAddressFrom(incoming: ReadableHeaders): string | null {
-  if (onCloudflare()) return incoming.get('cf-connecting-ip')?.trim() || null;
-  return clientIpFrom(incoming);
+  return incoming.get('cf-connecting-ip')?.trim() || null;
 }
 
 /**

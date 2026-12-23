@@ -18,7 +18,7 @@ Agents should read [`AGENTS.md`](AGENTS.md) alongside this file.
 | Components   | Radix primitives under `src/components/common/`, originally from `shadcn`     |
 | Server state | TanStack Query, provided in `src/app/providers.tsx`                           |
 | Client state | React context: `AuthContext`, `CartContext`, `DialogContext`                  |
-| Analytics    | Cloudflare Web Analytics (zone-injected); `@vercel/analytics` on Vercel only  |
+| Analytics    | Cloudflare Web Analytics (zone-injected)                                      |
 
 ## Run it
 

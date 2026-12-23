@@ -80,7 +80,7 @@ MIDDLEWARE = [
     "config.middleware.CloudflareClientMiddleware",
     # First after SecurityMiddleware, so every later reader -- DRF's throttle
     # key, the lockout's log lines -- sees the visitor's address rather than
-    # Vercel's on a call from the frontend's server. See FTP_SECURITY below.
+    # the Worker's on a call from the frontend's server. See FTP_SECURITY below.
     "freetheplatform.security.proxy.ForwardedClientMiddleware",
     # Near the top, so it runs last on the way out: by then @cache_page and
     # never_cache have both written their Cache-Control, and it can see that a
@@ -261,8 +261,8 @@ SIMPLE_JWT = ftp_auth_conf.simple_jwt(FTP_AUTH)
 
 # The secret the frontend's server sends beside the visitor's address on a
 # server-side fetch -- login, signup and the reset forms all reach Django from
-# Vercel. Without it the per-IP login rate is one bucket shared by every
-# visitor. The same value is FTP_PROXY_SECRET on Vercel, server-only. See
+# the Worker. Without it the per-IP login rate is one bucket shared by every
+# visitor. The same value is the Worker's FTP_PROXY_SECRET secret. See
 # ../freetheplatform/_docs/security-standard.md section 6.
 FTP_SECURITY = {"PROXY_SECRET": os.environ.get("FTP_PROXY_SECRET")}
 
