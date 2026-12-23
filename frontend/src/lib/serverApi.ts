@@ -3,6 +3,7 @@ import {
   serverApiFetch as sharedServerApiFetch,
 } from '@freetheplatform/web-security';
 import { cookies, headers } from 'next/headers';
+import { SESSION_COOKIES } from '@/lib/sessionCookies';
 
 /**
  * The base every server-side call to Django uses: the four ISR pages, the
@@ -14,13 +15,6 @@ import { cookies, headers } from 'next/headers';
  * first while the Django dev server listens on IPv4.
  */
 export const SERVER_API_BASE_URL = process.env.DJANGO_API_URL ?? 'http://127.0.0.1:8000';
-
-/**
- * Django's session cookies, and nothing else. `csrftoken` is always forwarded
- * by the shared helper. Without the list the whole jar would go, the
- * `anonymousId` cart identifier included, and Django reads none of it here.
- */
-export const SESSION_COOKIES = ['splitcart_access', 'splitcart_refresh'];
 
 /**
  * The visitor's address as Cloudflare's edge saw it: `cf-connecting-ip`, which Cloudflare sets on every request and
