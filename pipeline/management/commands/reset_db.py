@@ -6,7 +6,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
-# Full pipeline sequence (local = run on dev machine, server = run on PythonAnywhere)
+# Full pipeline sequence (local = run on dev machine, server = run in the API's container on the OVH server,
+# `kamal-ftd app exec`)
 # Preserved here for reference until this command is extended to handle data loading.
 #
 # python manage.py upload --products --dev                 # local

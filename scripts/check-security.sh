@@ -26,8 +26,8 @@ random() { ./venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe
 
 # python-dotenv does not overwrite a variable already in the environment, so
 # these win over .env. A long random SECRET_KEY because security.W009 fires on a
-# short one, and the key in .env is a local one -- production's lives in the
-# PythonAnywhere environment. FTP_PROXY_SECRET for the same reason:
+# short one, and the key in .env is a local one -- production's lives in
+# Bitwarden Secrets Manager (SPLITCART_SECRET_KEY). FTP_PROXY_SECRET for the same reason:
 # ftp_security.W008 fires while it is unset.
 DEBUG=False \
 SECRET_KEY="$(random 64)" \

@@ -198,8 +198,10 @@ reach Django) and `NEXT_PUBLIC_SITE_URL` from `frontend/.env.local`.
 
 `FTP_PROXY_SECRET` is one random value of 32 or more characters, set in both
 environments in production: the Cloudflare Worker's (a dashboard Secret, never
-`NEXT_PUBLIC_` and never in `wrangler.jsonc`) and the PythonAnywhere web app's. With it, Django believes the visitor's address the
-frontend forwards, so per-IP throttles are per visitor; without it every request
+`NEXT_PUBLIC_` and never in `wrangler.jsonc`) and the API's, from Bitwarden
+Secrets Manager's `SPLITCART_FTP_PROXY_SECRET` (`config/deploy.yml`). With it,
+Django believes the visitor's address the frontend forwards, so per-IP
+throttles are per visitor; without it every request
 is attributed to the frontend's host and `scripts/check-security.sh` warns.
 
 ## Deployment

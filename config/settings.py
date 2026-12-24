@@ -236,7 +236,9 @@ REST_FRAMEWORK = {
     },
     # DRF keys a throttle bucket on the client address and resolves it from
     # X-Forwarded-For. Unset, the header is taken at face value and a caller can
-    # pad it to mint a fresh bucket per request. One proxy: PythonAnywhere's.
+    # pad it to mint a fresh bucket per request. One proxy: on the OVH server
+    # CloudflareClientMiddleware rewrites X-Forwarded-For to the single address
+    # Cloudflare saw (on the PythonAnywhere rollback, its own proxy appends one).
     'NUM_PROXIES': 1,
 }
 

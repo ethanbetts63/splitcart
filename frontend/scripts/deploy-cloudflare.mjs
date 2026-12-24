@@ -6,7 +6,7 @@
 // 1. The Worker would carry this machine's .env files. OpenNext bundles every `.env*` it finds into the Worker as
 //    fallbacks for unset variables, and Next inlines the NEXT_PUBLIC_ ones, so a build here would ship the
 //    development settings in .env.local (and any secret in it) to production.
-// 2. What runs on Cloudflare is then exactly what PythonAnywhere has: the commit on origin/main.
+// 2. What runs on Cloudflare is then exactly the commit on origin/main, nothing uncommitted.
 //
 // The build runs with the Worker's own `vars` from wrangler.jsonc, since some of them are fixed at build time:
 // NEXT_PUBLIC_SITE_URL and DJANGO_API_URL. `npm ci` in the copy installs
@@ -68,7 +68,7 @@ function git(...args) {
     .trim();
 }
 
-// Only what is pushed: the Worker runs the commit on origin/main, the same one PythonAnywhere pulls.
+// Only what is pushed: the Worker runs the commit on origin/main.
 git('fetch', '--quiet', 'origin', 'main');
 const head = git('rev-parse', 'HEAD');
 const pushed = git('rev-parse', 'origin/main');

@@ -42,8 +42,8 @@ Everything else installs from the pinned versions, with one caveat: the
 analysis packages (`numpy`, `pandas`, `matplotlib`) have no wheels for Python
 3.14 at the versions the lockfile pins either, so the venv here carries newer
 ones. They are imported only by `pipeline/analysers/`, which has no tests. On
-the Python 3.12 the lockfile was resolved for -- the version PythonAnywhere
-runs -- the pins install as written.
+the Python 3.12 the lockfile was resolved for -- the version the API's image
+runs (`Dockerfile`) -- the pins install as written.
 
 Without the ML half, four
 tests in `pipeline/tests/command_tests/test_generate_command.py` fail: they
