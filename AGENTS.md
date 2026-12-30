@@ -23,10 +23,9 @@ distribution, for sessions (`freetheplatform.auth`), the shared field bounds,
 the throttle class and the deployment checks; and `@freetheplatform/web-security`
 on the frontend, for the response headers, the authenticated fetch and the
 schema builders. It also takes component-registry copies. See
-[`_docs/convergence/README.md`](_docs/convergence/README.md) for how it got
-here, and
 [`../freetheplatform/_docs/conformance/splitcart.md`](../freetheplatform/_docs/conformance/splitcart.md)
-for the per-rule ledger.
+for the per-rule ledger, and `../freethemind/splitcart/notes/shared-standards.md`
+for what is left and why it is built this way.
 
 ## Read before changing
 
@@ -34,7 +33,7 @@ for the per-rule ledger.
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Shared agent workflow or definition of done                      | `../freetheplatform/_docs/agent-workflow.md`                              |
 | Any cross-project or reusable capability                         | `../freetheplatform/_docs/strategy.md`                                    |
-| What of the shared standards splitcart has and has not adopted   | `_docs/convergence/README.md`                                             |
+| What of the shared standards splitcart has and has not adopted   | `../freethemind/splitcart/notes/shared-standards.md`                      |
 | The scrape → pipeline → database lifecycle                       | `_docs/pipeline.md`                                                       |
 | Scraper behaviour end to end                                     | `_docs/scraping.md`                                                       |
 | Testing a scraper, a cleaner or the normalisation chain          | `_docs/scraper_testing.md`                                                |
@@ -43,7 +42,7 @@ for the per-rule ledger.
 | The `ProductBrand` model and brand reconciliation                | `_docs/product_brand.md`                                                  |
 | Cart-splitting optimisation                                      | `_docs/optimization.md`                                                   |
 | Substitute matching and ranking                                  | `_docs/substitutions.md`                                                  |
-| Bargain detection and scoring                                    | `_docs/bargains.md`, `_docs/bargain_stats.md`                             |
+| Bargain detection and scoring                                    | `_docs/product_price_summary.md`, `_docs/bargain_stats.md`                |
 | `ProductPriceSummary` pre-computed aggregates                    | `_docs/product_price_summary.md`                                          |
 | The product category hierarchy and primary categories            | `_docs/categories.md`                                                     |
 | `companies` app (Company, categories, pillar pages)              | `companies/README.md`                                                     |

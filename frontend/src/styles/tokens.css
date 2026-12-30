@@ -8,9 +8,7 @@
    unmodified `shadcn init` output, and the point of that swap was to name what
    was there, not to restyle it. The exceptions are called out at their token:
    --fill-success, --text-success and --text-danger were all below WCAG AA at
-   the contrast their call sites used them at.
-
-   See _docs/convergence/tokens.md for what has and has not been converted. */
+   the contrast their call sites used them at. */
 
 @theme inline {
   /* ------------------------------------------------------------------

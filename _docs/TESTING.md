@@ -7,8 +7,7 @@ supermarket — see [`scraper_testing.md`](scraper_testing.md).
 The cross-repository rules are in
 [`../../freetheplatform/_docs/testing-standard-backend.md`](../../freetheplatform/_docs/testing-standard-backend.md).
 This file records what splitcart actually does; where the two disagree, the
-shared standard is the target and
-[`convergence/testing.md`](convergence/testing.md) tracks the gap.
+shared standard is the target.
 
 ## Running the suite
 

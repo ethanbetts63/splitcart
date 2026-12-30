@@ -27,7 +27,7 @@ python-dotenv==1.1.1  # config/settings.py reads .env at import.
 # Sessions, lockout and password reset (freetheplatform.auth), the shared field
 # bounds, the throttle class and the deployment checks. Pinned to a tag: a
 # security fix in the package means a new tag and a bump here the same day. See
-# ../freetheplatform/_docs/strategy.md and _docs/convergence/auth-migration.md.
+# ../freetheplatform/_docs/strategy.md.
 #
 # The repository is private, so the server installs it with a token; see
 # ../freetheplatform/_docs/deployment-standard.md.

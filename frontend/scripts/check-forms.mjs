@@ -6,8 +6,7 @@
  * The ledger below is the repo-specific part and is the whole point: a new form
  * cannot be added without a row saying which track it is on, and a row saying
  * `excluded` cannot be added without a reason. See
- * `../../../freetheplatform/_docs/forms-standard.md` for the tracks and
- * `../../_docs/convergence/forms.md` for what is still outstanding.
+ * `../../../freetheplatform/_docs/forms-standard.md` for the tracks.
  *
  * ## What is not in the ledger, and why that is not an omission
  *

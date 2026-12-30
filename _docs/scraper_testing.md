@@ -119,7 +119,6 @@ Worth knowing before you assume a green run means more than it does.
   production scraping**; `scrape.py` calls `get_coles_categories` instead.
 
 The gap is deliberate at the Selenium boundary and accidental everywhere else.
-[`convergence/testing.md`](convergence/testing.md) tracks what is being closed.
 
 ## Conventions
 

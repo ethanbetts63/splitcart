@@ -2,7 +2,7 @@
  * Trailing-edge debounce.
  *
  * Split out of `lib/utils.ts` when that file became a component-registry copy,
- * which is `cn()` and nothing else — see `_docs/convergence/registry.md`.
+ * which is `cn()` and nothing else.
  *
  * `CartContext` is the only caller: every quantity change updates the cart
  * optimistically and then schedules one sync, so holding a plus button does

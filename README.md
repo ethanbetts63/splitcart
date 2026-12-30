@@ -47,8 +47,6 @@ Start here before working in an unfamiliar area. Agents should start at
   algorithm and the factors that determine savings potential
 - [`substitutions.md`](_docs/substitutions.md) — how substitute products are
   matched and ranked across brands and categories
-- [`bargains.md`](_docs/bargains.md) — how bargain products are detected and
-  scored
 - [`product_price_summary.md`](_docs/product_price_summary.md) — pre-computed
   price aggregates that make bargain queries fast
 - [`bargain_stats.md`](_docs/bargain_stats.md) — pre-computed head-to-head
@@ -57,9 +55,6 @@ Start here before working in an unfamiliar area. Agents should start at
   and how primary categories are assigned
 - [`TESTING.md`](_docs/TESTING.md) — testing philosophy, stack
   (pytest/factory_boy), and fixture conventions
-- [`recommendations.md`](_docs/recommendations.md) — essentially a to-do list
-- [`convergence/`](_docs/convergence/README.md) — the migration bringing
-  SplitCart onto the shared engineering policies in `../freetheplatform/_docs`
 
 ---
 

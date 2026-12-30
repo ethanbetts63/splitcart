@@ -55,13 +55,10 @@ does not.
 
 ## Styling and tokens
 
-The token block in `src/index.css` is still close to unmodified `shadcn init`
-output; splitcart does not yet declare the shared semantic vocabulary. Before
-adding a colour, a spacing value, a radius or a text size, read
-[`../../freetheplatform/_docs/token-contract.md`](../../freetheplatform/_docs/token-contract.md)
-and [`../_docs/convergence/tokens.md`](../_docs/convergence/tokens.md) — the
-second says how far the conversion has got, so you neither invent a name that
-is about to exist nor assume one already does.
+`src/styles/tokens.css` declares the shared semantic vocabulary, all but a
+`font-weight-*` ramp. Before adding a colour, a spacing value, a radius or a
+text size, read
+[`../../freetheplatform/_docs/token-contract.md`](../../freetheplatform/_docs/token-contract.md).
 
 ## Verification
 
@@ -77,5 +74,5 @@ Run both for any change that touches rendering.
 Metadata, structured data, sitemap entries and robots rules are governed by
 [`../../freetheplatform/_docs/seo-standard.md`](../../freetheplatform/_docs/seo-standard.md);
 read its sourcing rule before changing any of them, and see
-[`../_docs/convergence/seo.md`](../_docs/convergence/seo.md) for what splitcart
-currently does differently.
+`../../freethemind/splitcart/notes/seo-choices.md` for what splitcart does
+differently and why.

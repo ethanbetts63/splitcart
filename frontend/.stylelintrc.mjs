@@ -12,9 +12,9 @@ import { stylelintBaseConfig } from '../../freetheplatform/frontend/lint/styleli
  * splitcart adds neither, and that is now a settled state rather than a gap.
  * The 125 findings this config reported when it arrived were all in
  * src/index.css, then unmodified `shadcn init` output with no semantic layer
- * for a local rule to protect. The token conversion in
- * _docs/convergence/tokens.md moved that vocabulary into src/styles/tokens.css
- * and `npm run lint:css` has been green since; it is part of `npm run check`.
+ * for a local rule to protect. The token conversion of 2026-09-25 moved that
+ * vocabulary into src/styles/tokens.css and `npm run lint:css` has been green
+ * since; it is part of `npm run check`.
  *
  * If a finding count ever comes back, the fix is in the stylesheet. Weakening
  * a rule here to make the count zero would hide the thing the rule is for.

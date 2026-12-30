@@ -43,8 +43,8 @@ class TestDevelopmentOnlyRoutes:
 
 
 class TestPillarPageRedirect:
-    """A 301 that may still have referrers. Kept deliberately -- see
-    `_docs/convergence/dead-code.md` DC-3."""
+    """A 301 that may still have referrers. Kept deliberately until Search
+    Console shows no traffic to `/pillar-pages/`."""
 
     def test_an_unmapped_slug_redirects_to_the_matching_category(self, client):
         response = client.get('/pillar-pages/pantry/')

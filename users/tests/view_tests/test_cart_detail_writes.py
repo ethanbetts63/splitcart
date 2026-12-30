@@ -5,8 +5,8 @@ not one. `test_cart_viewset.py` covers `GET` and `DELETE`, and the five
 `@action`s have a file each. `PUT` and `PATCH` had nothing: they are the only
 operations on the viewset with no override in the class -- no `perform_update`,
 no per-action `permission_classes` -- which is exactly why they were read past.
-`_docs/convergence/auth-migration.md` counted nine operations where there are
-eleven, and these are the two missing.
+The migration's survey counted nine operations where there are eleven, and
+these are the two missing.
 
 Nothing in `frontend/src/services/cart.api.ts` calls either. That makes them
 less likely to be noticed breaking, not less part of the contract: they are

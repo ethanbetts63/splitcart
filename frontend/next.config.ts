@@ -64,9 +64,8 @@ const nextConfig: NextConfig = {
       // only Django's own headers, not one of the six above. A rule here would
       // look like the control and be inert.
       //
-      // `_docs/convergence/security.md` carries what closing it actually
-      // needs, and why a blanket `no-store` is the wrong shape for an API that
-      // is mostly a public price catalogue.
+      // That middleware's docstring says why a blanket `no-store` is the wrong
+      // shape for an API that is mostly a public price catalogue.
     ];
   },
   async redirects() {

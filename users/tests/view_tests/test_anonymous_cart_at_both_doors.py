@@ -23,10 +23,9 @@ rather than copied, so presenting somebody else's takes it from them. There is
 no binding between the ID and the browser that minted it, it is delivered in a
 JS-readable cookie (`config.middleware.AnonymousUserMiddleware` sets
 `httponly=False`), and it is accepted from an `X-Anonymous-ID` header with no
-check at all. That is a design property of the current model, recorded in the
-convergence plan, and not something to freeze in an assertion. What is asserted
-below is the boundary that must hold either way: a cart under a *different* ID
-is not touched.
+check at all. That is a design property of the current model, and not
+something to freeze in an assertion. What is asserted below is the boundary
+that must hold either way: a cart under a *different* ID is not touched.
 """
 
 import uuid

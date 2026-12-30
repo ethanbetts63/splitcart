@@ -107,5 +107,4 @@ Product lists support several orderings, all resolved server-side:
 
 The summary table behind bargain-first is rebuilt by
 `python manage.py generate --price-summaries` on the server. See
-[`../_docs/product_price_summary.md`](../_docs/product_price_summary.md) and
-[`../_docs/bargains.md`](../_docs/bargains.md).
+[`../_docs/product_price_summary.md`](../_docs/product_price_summary.md).
