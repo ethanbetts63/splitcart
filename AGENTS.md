@@ -23,9 +23,8 @@ distribution, for sessions (`freetheplatform.auth`), the shared field bounds,
 the throttle class and the deployment checks; and `@freetheplatform/web-security`
 on the frontend, for the response headers, the authenticated fetch and the
 schema builders. It also takes component-registry copies. See
-[`../freetheplatform/_docs/conformance/splitcart.md`](../freetheplatform/_docs/conformance/splitcart.md)
-for the per-rule ledger, and `../freethemind/splitcart/notes/shared-standards.md`
-for what is left and why it is built this way.
+`../freethemind/splitcart/notes/shared-standards.md` for what is left and why it
+is built this way.
 
 ## Read before changing
 
