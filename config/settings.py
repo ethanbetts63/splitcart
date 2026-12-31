@@ -15,7 +15,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = os.getenv('DEBUG') == 'True'
 
 # Comma-separated ALLOWED_HOSTS from the environment where one is set (the OVH server's container names only its
-# own api. host); otherwise the list PythonAnywhere has always used.
+# own api. host); otherwise this list. Its pythonanywhere.com name is a leftover: nothing is hosted there now.
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
@@ -73,7 +73,7 @@ MIDDLEWARE = [
     # The OVH server's deploy health check: answers before the host check and the SSL redirect.
     "config.middleware.UpCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    # Admin and DRF static files, in the container and on PythonAnywhere alike.
+    # Admin and DRF static files.
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # Behind Cloudflare Tunnel only (TRUST_CF_CONNECTING_IP): the visitor's address from CF-Connecting-IP.
     # Before the next one, so a Server Action's verified address still wins.
@@ -238,7 +238,7 @@ REST_FRAMEWORK = {
     # X-Forwarded-For. Unset, the header is taken at face value and a caller can
     # pad it to mint a fresh bucket per request. One proxy: on the OVH server
     # CloudflareClientMiddleware rewrites X-Forwarded-For to the single address
-    # Cloudflare saw (on the PythonAnywhere rollback, its own proxy appends one).
+    # Cloudflare saw.
     'NUM_PROXIES': 1,
 }
 
@@ -269,12 +269,12 @@ SIMPLE_JWT = ftp_auth_conf.simple_jwt(FTP_AUTH)
 FTP_SECURITY = {"PROXY_SECRET": os.environ.get("FTP_PROXY_SECRET")}
 
 # On only on the OVH server, where Cloudflare Tunnel is the one way in and so Cloudflare's CF-Connecting-IP is
-# the visitor's address (config.middleware.CloudflareClientMiddleware). Off on PythonAnywhere, where `api.`
-# is DNS-only and anybody can send the header.
+# the visitor's address (config.middleware.CloudflareClientMiddleware). Off unless Cloudflare is
+# in front: anywhere else, anybody can send the header.
 TRUST_CF_CONNECTING_IP = os.getenv("TRUST_CF_CONNECTING_IP", "false").lower() == "true"
 
-# Everything to stderr, so `kamal app logs` (and PythonAnywhere's error log) shows Django's and the package's
-# warnings and errors. Django's own default sends nothing anywhere when DEBUG is off.
+# Everything to stderr, so `kamal app logs` shows Django's and the package's warnings and errors.
+# Django's own default sends nothing anywhere when DEBUG is off.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -392,9 +392,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 if not DEBUG:
-    # PythonAnywhere (on the OVH server, Cloudflare) terminates TLS in front of
-    # Django, so without this request.is_secure() is False for every request
-    # and the redirect below would loop.
+    # Cloudflare terminates TLS in front of Django, so without this
+    # request.is_secure() is False for every request and the redirect below
+    # would loop.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 63072000

@@ -3,9 +3,9 @@
 #
 #     pip-compile requirements.in --output-file requirements.txt
 #
-# Resolved for Python 3.12, the version the PythonAnywhere virtualenv is built
-# on. Every entry is either named in requirements.in with a reason or pulled in
-# by one that is; the comment on each transitive line says which.
+# Resolved for Python 3.12, the version the API's image runs. Every entry is
+# either named in requirements.in with a reason or pulled in by one that is; the
+# comment on each transitive line says which.
 #
 # `pip install -r` does not remove anything. A package dropped from this file
 # stays in an existing virtualenv until pip-sync or a rebuild.

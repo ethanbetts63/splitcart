@@ -11,13 +11,14 @@
 # machine only and are in requirements-dev.in. See AGENTS.md ("Boundaries") for
 # which half of the pipeline a command belongs to.
 #
-# Python 3.12 -- the version the PythonAnywhere virtualenv is built on. A
-# lockfile resolved on another version can pin releases that will not install
-# there.
+# Python 3.12 -- the version the API's image runs (`ARG PYTHON` in the
+# Dockerfile). A lockfile resolved on another version can pin releases that
+# will not install there.
 
 # --- the framework ---
-# Capped below 6.1, which raised Django's minimum MySQL to 8.4; PythonAnywhere
-# serves 8.0. The floor is freetheplatform's: it requires 6.0.
+# Capped below 6.1, which raised Django's minimum MySQL to 8.4, while the old
+# host served 8.0. Production is MySQL 8.4 now, so the cap can go. The floor is
+# freetheplatform's: it requires 6.0.
 Django>=6.0,<6.1
 djangorestframework==3.18.0
 mysqlclient==2.2.7  # MySQL is the only engine; there is no SQLite fallback.
@@ -41,7 +42,6 @@ requests==2.32.4  # Server-side HTTP in the pipeline's barcode prefill.
 
 # --- the container on the OVH server ---
 # The application server and static files there (Kamal; see _docs/deployment.md).
-# PythonAnywhere runs its own WSGI server and ignores gunicorn; WhiteNoise
-# serves the admin's and DRF's static files there too.
+# WhiteNoise serves the admin's and DRF's static files.
 gunicorn
 whitenoise

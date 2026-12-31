@@ -202,39 +202,7 @@ is attributed to the frontend's host and `scripts/check-security.sh` warns.
 ## Deployment
 
 The Django API runs on the OVH server `ftd-syd-1` (Kamal, behind Cloudflare
-Tunnel) since 2026-12-16 and is served at `api.splitcart.com.au`; the
-PythonAnywhere set-up below is kept as the rollback until 2026-12-30. The Next.js frontend is deployed to Cloudflare Workers
-and served at `www.splitcart.com.au`; see
-[`_docs/deployment.md`](_docs/deployment.md). Django does not serve the
-frontend.
-
-On the API host:
-
-```bash
-git clone https://github.com/ethanbetts63/splitcart.git
-cd splitcart
-python3.12 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py collectstatic --noinput
-```
-
-`collectstatic` gathers Django's own admin and DRF assets into `staticfiles/`.
-There is no frontend build step here.
-
-The WSGI file:
-
-```python
-import os
-import sys
-
-path = '/home/your_username/splitcart'
-if path not in sys.path:
-    sys.path.append(path)
-
-os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings'
-
-from django.core.wsgi import get_wsgi_application
-application = get_wsgi_application()
-```
+Tunnel) and is served at `api.splitcart.com.au`. The Next.js frontend runs on
+Cloudflare Workers and is served at `www.splitcart.com.au`; Django does not
+serve it. How both are deployed is in
+[`_docs/deployment.md`](_docs/deployment.md).

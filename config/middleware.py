@@ -164,8 +164,8 @@ def apply_cloudflare_client(request):
 class CloudflareClientMiddleware:
     """Trust ``CF-Connecting-IP`` when ``TRUST_CF_CONNECTING_IP`` is on; do nothing otherwise.
 
-    On only behind Cloudflare Tunnel (the OVH server sets ``TRUST_CF_CONNECTING_IP=true``). On PythonAnywhere,
-    where ``api.`` is DNS-only and anybody can send the header, it stays off. Placed before
+    On only behind Cloudflare Tunnel (the OVH server sets ``TRUST_CF_CONNECTING_IP=true``): anywhere else,
+    anybody can send the header. Placed before
     ``ForwardedClientMiddleware``, so a Server Action's verified ``X-FTP-Client-IP`` still wins: the Worker's own
     calls reach Cloudflare from the Worker, and their ``CF-Connecting-IP`` is not the visitor's.
     """
