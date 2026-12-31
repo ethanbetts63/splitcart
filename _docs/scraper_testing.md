@@ -134,5 +134,5 @@ The gap is deliberate at the Selenium boundary and accidental everywhere else.
   normaliser computes rather than what a 10MB lookup table happens to contain
   today.
 - The shared conventions — factories, naming, layer choice — are in
-  [`TESTING.md`](TESTING.md) and
-  [`../../freetheplatform/_docs/testing-standard-backend.md`](../../freetheplatform/_docs/testing-standard-backend.md).
+  [`../../freetheplatform/_docs/testing-standard-backend.md`](../../freetheplatform/_docs/testing-standard-backend.md);
+  running the suite is in [`TESTING.md`](TESTING.md).

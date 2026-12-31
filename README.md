@@ -53,8 +53,8 @@ Start here before working in an unfamiliar area. Agents should start at
   company price comparison stats
 - [`categories.md`](_docs/categories.md) — the product categorisation hierarchy
   and how primary categories are assigned
-- [`TESTING.md`](_docs/TESTING.md) — testing philosophy, stack
-  (pytest/factory_boy), and fixture conventions
+- [`TESTING.md`](_docs/TESTING.md) — running the backend suite, the failures to
+  expect on each machine, why it uses SQLite, and the fixtures
 
 ---
 

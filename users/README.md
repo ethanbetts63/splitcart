@@ -120,11 +120,10 @@ minutes, and `ADMIN_EMAIL` is told at five.
 
 ## Tests
 
-`users/tests/` follows the layout in
-[`_docs/TESTING.md`](../_docs/TESTING.md): `factories/`, `model_tests/`,
-`serializer_tests/`, `util_tests/` and `view_tests/`, with `auth_client` and
-`anonymous_client` fixtures in `conftest.py` that authenticate the way the live
-frontend and a signed-out browser do.
+`users/tests/` has `factories/`, `model_tests/`, `serializer_tests/`,
+`util_tests/` and `view_tests/`, with `auth_client` and `anonymous_client`
+fixtures in `conftest.py` ([`_docs/TESTING.md`](../_docs/TESTING.md)) that
+authenticate the way the live frontend and a signed-out browser do.
 
 Two things in here are worth knowing before changing a test:
 
